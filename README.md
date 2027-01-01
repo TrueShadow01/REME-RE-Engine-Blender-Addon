@@ -25,7 +25,7 @@ REME continues NSACloud's original RE Mesh Editor with compatibility fixes, newe
 3. In Blender, open **Edit → Preferences → Add-ons**
 4. Disable the original RE Mesh Editor Addon if it is installed
 5. Click the menu in the upper-right corner and choose **Install from Disk**
-6. Select the `REME.rar` file
+6. Select the `REME.zip` file
 7. Enable **RE Mesh Editor (Community Maintained)**
 
 ## Visual Comparison

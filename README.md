@@ -169,7 +169,7 @@ Details, buffer layout, and approaches that fail: **[docs/PRAGMATA.md](docs/PRAG
 - SF6 `FakeSqhereMap` eye reflections are not supported yet
 - Damage, sweat, animated muscle, cloth-wave and some auxiliary SF6 effects are not reconstructed
 - RE Asset Browser drag import currently supports `MESH` assets only and does not automatically extract files from game PAK archives
-- Updated DD2 `.mesh.260421070` support covers mesh geometry and skinning import. Shape-key import is skipped with a warning and export to this version is blocked.
+- DD2 `.mesh.260421070` supports geometry and skinning import with experimental base mesh export. Shape-key import and export remain unsupported.
 - Asset Browser version fallback locates files but does not add support for otherwise unsupported binary formats.
 
 ## Roadmap

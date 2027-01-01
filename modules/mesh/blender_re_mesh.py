@@ -1371,6 +1371,46 @@ def importREMeshFile(filePath, options):
                 # Inverted bounds would create enormous Blender bones
                 bone.boundingBox = None
 
+    if meshVersion == 260421070:
+        removed = 0
+
+        for lod in parsedMesh.mainMeshLODList:
+            for group in lod.visconGroupList:
+                for sub in group.subMeshList:
+                    if sub.isReusedMesh or sub.blendShapeList or not sub.faceList:
+                        continue
+
+                    count = len(sub.vertexPosList)
+                    faces = np.asarray(sub.faceList, dtype=np.intp)
+
+                    if faces.min() < 0 or faces.max() >= count:
+                        raise ValueError("DD2 mesh contains an invalid vertex index.")
+
+                    used, remap = np.unique(faces.ravel(), return_inverse=True)
+
+                    if len(used) == count:
+                        continue
+
+                    # Keep all per-vertex data aligned with the remaining vertices
+                    for name in {
+                        "vertexPosList", "normalList", "tangentList",
+                        "uvList", "uv2List", "uv3List", "colorList",
+                        "weightList", "weightIndicesList",
+                        "extraWeightList", "extraWeightIndicesList",
+                        "secondaryWeightList", "secondaryWeightIndicesList",
+                    }:
+                        values = getattr(sub, name)
+
+                        if values is not None and len(values):
+                            if len(values) != count:
+                                raise ValueError(f"DD2 vertex count mismatch in {name}")
+
+                            setattr(sub, name, [values[i] for i in used])
+                    sub.faceList = remap.reshape(faces.shape).tolist()
+                    removed += count - len(used)
+        if removed:
+            print(f"DD2 import skipped {removed} unused vertices.")
+
     print("Parsed mesh.")
     meshParseEndTime = time.time()
     meshParseTime = meshParseEndTime - meshParseStartTime

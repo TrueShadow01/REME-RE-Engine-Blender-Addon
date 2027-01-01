@@ -1360,6 +1360,17 @@ def importREMeshFile(filePath, options):
     meshParseStartTime = time.time()
     parsedMesh = ParsedREMesh()
     parsedMesh.ParseREMesh(reMesh)
+
+    if meshVersion == 260421070 and parsedMesh.skeleton is not None:
+        for bone in parsedMesh.skeleton.boneList:
+            box = bone.boundingBox
+            if box is None:
+                continue
+
+            if box.min.x > box.max.x or box.min.y > box.max.y or box.min.z > box.max.z:
+                # Inverted bounds would create enormous Blender bones
+                bone.boundingBox = None
+
     print("Parsed mesh.")
     meshParseEndTime = time.time()
     meshParseTime = meshParseEndTime - meshParseStartTime

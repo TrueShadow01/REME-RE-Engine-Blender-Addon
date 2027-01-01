@@ -214,6 +214,12 @@ Delete the listed mesh.
 
 "LooseVerticesOnSubMesh":"""Loose Vertices On Sub Mesh
 A mesh has loose vertices with no faces assigned.
+
+Some original RE Engine meshes, including Dragon's Dogma 2 equipment,
+already contain unused vertices before import. This can occur even
+when the imported mesh has not been edited.
+
+Remove the loose vertices before exporting.
 	
 HOW TO FIX:
 _______________

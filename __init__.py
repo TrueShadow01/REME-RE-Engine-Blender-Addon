@@ -1266,6 +1266,7 @@ class ExportREMesh(Operator, ExportHelper):
             (".251121828", "Pragmata", "Pragmata"),
             (".250925211", "Resident Evil 9", "Resident Evil 9"),
             (".250604100", "Monster Hunter Stories 3", "Monster Hunter Stories 3"),
+            (".260421070", "Dragon's Dogma 2 (260421070)", "Updated DD2 base mesh export"),
         ],
     )
     targetCollection: bpy.props.StringProperty(

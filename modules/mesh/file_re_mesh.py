@@ -3853,6 +3853,32 @@ def ParsedREMeshToREMesh(parsedMesh, meshVersion):
         hasSkeleton=reMesh.skeletonHeader is not None,
         hasAABB=reMesh.boneBoundingBoxHeader is not None,
     )
+
+    if version == VERSION_DD2_NEWEST:
+        header = reMesh.fileHeader
+        buf = reMesh.meshBufferHeader
+        size = len(buf.secondaryWeightBuffer or b"")
+
+        if parsedMesh.bufferHasSecondaryWeight and size != currentVertexIndex * 16:
+            raise ValueError(f"DD2 secondary weights need {currentVertexIndex * 16} bytes, got {size}. Check SHAPEKEY_ vertex groups on all submeshes.")
+
+        # without normal-recalc or morph data, all 3 relative offsets
+        # point to absolute file offset 0. The first is stored as 2 shorts
+        nullOffset = (-buf.vertexBufferOffset) & 0xFFFFFFFF
+        buf.vertexElementSize, buf.unkn1 = struct.unpack("<hh", struct.pack("<I", nullOffset))
+        buf.sunbreakSecondUnknown = nullOffset | (nullOffset << 32)
+        buf.sf6unkn0 = size
+
+        header.wilds_unkn2 = 1
+
+        flags = header.contentFlag
+        flags.bitFlag = 0x1000 | (flags.bitFlag & 0x0F)
+
+        if colorBuffer.tell():
+            flags.bitFlag |= 0x80
+
+        flags.parseBitFlag()
+
     vertexPosBuffer.close()
     norTanBuffer.close()
     UVBuffer.close()
@@ -3957,7 +3983,9 @@ def readREMesh(filepath, lodTarget=None, importBlendShapes=IMPORT_BLEND_SHAPES):
 
 def writeREMesh(reMeshFile, filepath):
     if os.fspath(filepath).lower().endswith(".mesh.260421070"):
-        raise ValueError("DD2 .260421070 export is not implemented. This update supports import only.")
+        header = reMeshFile.fileHeader
+        if header.blendShapesOffset or header.normalRecalcOffset or reMeshFile.isStreamed:
+            raise ValueError("DD2 .260421070 export currently supports base meshes only.")
 
     print("Writing to " + filepath)
     try:
